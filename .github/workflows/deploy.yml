@@ -1,34 +1,34 @@
 name: Deploy Website to Azure VM
 
 on:
-    push:
-          branches:
-                  - main
+  push:
+    branches:
+      - main
 
-          jobs:
-              deploy:
-                    runs-on: ubuntu-latest
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
 
-                          steps:
-                                  - name: Checkout repository
-                                            uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-                                                    - name: Deploy website to Azure VM
-                                                              uses: appleboy/scp-action@v0.1.7
-                                                                        with:
-                                                                                    host: ${{ secrets.VM_HOST }}
-                                                                                                username: ${{ secrets.VM_USER }}
-                                                                                                            key: ${{ secrets.VM_SSH_KEY }}
-                                                                                                                        source: "website/index.html"
-                                                                                                                                    target: "/tmp/"
+      - name: Deploy website to Azure VM
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: "website/index.html"
+          target: "/tmp/"
 
-                                                                                                                                            - name: Activate website
-                                                                                                                                                      uses: appleboy/ssh-action@v1.0.3
-                                                                                                                                                                with:
-                                                                                                                                                                            host: ${{ secrets.VM_HOST }}
-                                                                                                                                                                                        username: ${{ secrets.VM_USER }}
-                                                                                                                                                                                                    key: ${{ secrets.VM_SSH_KEY }}
-                                                                                                                                                                                                                script: |
-                                                                                                                                                                                                                              sudo cp /tmp/website/index.html /var/www/html/index.html
-                                                                                                                                                                                                                                          sudo systemctl reload nginx
-                                                                                                                                                                                                                                                      curl -f http://localhost
+      - name: Activate website
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            sudo cp /tmp/website/index.html /var/www/html/index.html
+            sudo systemctl reload nginx
+            curl -f http://localhost
